@@ -1,0 +1,153 @@
+{
+  "schema_version": 2,
+  "subject": {
+    "repository": "paupino/rust-decimal",
+    "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57"
+  },
+  "agent": {
+    "id": "axiom-rust-decimal-ci",
+    "version": "0.1.0"
+  },
+  "propositions": [
+    {
+      "id": "rust-decimal-1",
+      "target": "rust_decimal::str::overflow_64",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-2",
+      "target": "rust_decimal::str::overflow_128",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-3",
+      "target": "rust_decimal::ops::cmp::exceeds_96_bits",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-4",
+      "target": "rust_decimal::ops::array::mul_part",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-5",
+      "target": "rust_decimal::ops::array::sub_part",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-6",
+      "target": "rust_decimal::decimal::flags",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-7",
+      "target": "rust_decimal::decimal::Decimal::scale",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-8",
+      "target": "rust_decimal::decimal::Decimal::is_zero",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-9",
+      "target": "rust_decimal::decimal::Decimal::from_parts",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-10",
+      "target": "rust_decimal::decimal::Decimal::is_integer",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-11",
+      "target": "rust_decimal::ops::cmp::rescale",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-12",
+      "target": "rust_decimal::ops::array::shl1_internal",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-13",
+      "target": "rust_decimal::ops::array::is_all_zero",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-14",
+      "target": "rust_decimal::ops::wide::upper_word_6",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-15",
+      "target": "rust_decimal::ops::wide::cmp_data",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-16",
+      "target": "rust_decimal::decimal::Decimal::serialize",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-17",
+      "target": "rust_decimal::str::write_digit_pair",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-18",
+      "target": "rust_decimal::constants::MAX_SCALE",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-19",
+      "target": "rust_decimal::constants::SIGN_MASK",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    },
+    {
+      "id": "rust-decimal-20",
+      "target": "rust_decimal::constants::WILL_OVERFLOW_U64",
+      "logic": "axiom-ir-v1",
+      "expression": "true",
+      "explanation": "rust-decimal v0.10.1 verification probe; declared in the subject-owned scope lock with its spec sidecar"
+    }
+  ]
+}

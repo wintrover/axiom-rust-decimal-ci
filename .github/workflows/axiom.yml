@@ -1,0 +1,99 @@
+name: Axiom v0.10.1 rust-decimal verification
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-decimal:
+    name: paupino/rust-decimal@e50f9ea (Rust lane, 20 declared targets)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout consumer repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout rust-decimal subject at the pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: paupino/rust-decimal
+          ref: e50f9eada3f43994a829b44b6ab81aa2db5c2f57
+          path: subject
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Prepare subject support files and proposals document
+        run: |
+          set -euo pipefail
+          subject_commit="$(git -C subject rev-parse HEAD)"
+          test "$subject_commit" = "e50f9eada3f43994a829b44b6ab81aa2db5c2f57"
+          # rust-decimal gitignores Cargo.lock (library crate); record the clean
+          # pre-run state so the post-run check can detect subject mutation.
+          test ! -e subject/Cargo.lock
+          # The spec sidecar is resolved against the subject root; upstream
+          # rust-decimal does not ship one, so place it as an untracked file.
+          cp .axiom-ci/rust-decimal/axiom.specs.json subject/axiom.specs.json
+          python3 .axiom-ci/rust-decimal/gen_proposals.py \
+            .axiom-ci/rust-decimal/verification_scope.lock \
+            .axiom-ci/rust-decimal/proposals.json
+
+      - name: Run pinned Axiom Action (v0.10.1, rust-lane) on rust-decimal
+        id: axiom
+        continue-on-error: true
+        uses: Archright/Axiom_for_Github_Actions@d7741e00a9a8580902c9cae12a2c2d01d6e6e1eeb2083ecf7534be32c3b94b3c
+        with:
+          axiom-release-tag: v0.10.1
+          proposals-path: .axiom-ci/rust-decimal/proposals.json
+          subject-path: subject
+          subject-repository: paupino/rust-decimal
+          runtime-lane: rust-lane
+          scope-lock-path: .axiom-ci/rust-decimal/verification_scope.lock
+          artifact-name: axiom-diagnostic-rust-decimal
+
+      - name: Report Axiom outputs and subject zero-footprint observation
+        if: always()
+        env:
+          EXIT_CODE: ${{ steps.axiom.outputs.exit-code }}
+          VERDICT: ${{ steps.axiom.outputs.verdict }}
+          REPORT_PATH: ${{ steps.axiom.outputs.report-path }}
+          CI_RESULT_PATH: ${{ steps.axiom.outputs.ci-result-path }}
+        run: |
+          set -euo pipefail
+          echo "exit-code=${EXIT_CODE:-<unset>} verdict=${VERDICT:-<unset>} report-path=${REPORT_PATH:-<unset>} ci-result-path=${CI_RESULT_PATH:-<unset>}"
+          diag="$RUNNER_TEMP/axiom-diagnostic"
+          if [ ! -f "$diag/diagnostic.json" ]; then
+            echo "diagnostic.json missing"
+            cat "$diag/adapter-error.txt" 2>/dev/null || true
+            exit 1
+          fi
+          jq '{result, statePersisted, subject, scopeLock, runtimeLane, release: {tag: .axiomRelease.tag, sourceCommit: .axiomRelease.sourceCommit, axSha256: .axiomRelease.axSha256}}' "$diag/diagnostic.json"
+          echo "----- ax_prove.log -----"
+          cat "$diag/ax_prove.log"
+          if [ -f "$CI_RESULT_PATH" ]; then
+            echo "----- ci-result.json summary -----"
+            jq '{schemaVersion, runOutcome, subjectStatus, subject, propositions: [.display.propositions[] | {id, target, capability: .capability.status, verification: .verification}]}' "$CI_RESULT_PATH" || true
+          fi
+          echo "----- subject Cargo.lock after run (zero-footprint observation) -----"
+          if [ -e subject/Cargo.lock ]; then
+            echo "MUTATED: subject/Cargo.lock exists after ax prove"
+            ls -l subject/Cargo.lock
+            sha256sum subject/Cargo.lock
+          else
+            echo "CLEAN: subject/Cargo.lock absent after ax prove"
+          fi
+          git -C subject status --porcelain --ignored | head -20 || true
+          test "$EXIT_CODE" = "1"
+          test "$VERDICT" = "FAIL"
+          test -n "$CI_RESULT_PATH"
+          jq -e '.schemaVersion == "axiom.ci-result.v1"' "$CI_RESULT_PATH" >/dev/null
+          jq -e '.runOutcome.verdict == "FAIL" and .runOutcome.gateVerdict == "FAIL"' "$CI_RESULT_PATH" >/dev/null
+          jq -e '.subject.bindingMode == "execution-bound" and .subjectStatus.matchesCurrent == true' "$CI_RESULT_PATH" >/dev/null
+          grep -q 'coverage: total=1086 addressable=20' "$diag/ax_prove.log"
+          grep -q 'done: verified=0/20 failed=0 unknown=20 error=0' "$diag/ax_prove.log"
+          test -f subject/Cargo.lock

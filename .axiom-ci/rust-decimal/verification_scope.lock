@@ -1,0 +1,216 @@
+{
+  "schema_version": 3,
+  "kernel_total": 0,
+  "kernel_symbols": [],
+  "vksTotal": 0,
+  "kernel_exempt_symbols": [],
+  "rust_targets": [
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/str.rs",
+      "symbol": "rust_decimal::str::overflow_64",
+      "signatureHash": "f1b96a75017e866bb3bc3f79987851e2ebe002f8802318f3d03fa0fce0347dd7",
+      "specRef": "axiom.specs.json#rust_decimal::str::overflow_64",
+      "conditions": [
+        "0 <= val",
+        "val <= 18446744073709551615"
+      ]
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/str.rs",
+      "symbol": "rust_decimal::str::overflow_128",
+      "signatureHash": "39cd2adf28ab94506f5aaba6560795b17406e73616fc9ca7cc888b52648930be",
+      "specRef": "axiom.specs.json#rust_decimal::str::overflow_128",
+      "conditions": []
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/ops/cmp.rs",
+      "symbol": "rust_decimal::ops::cmp::exceeds_96_bits",
+      "signatureHash": "f4de49a0f9222a7f10ec4359ba5dd079c9bfc3a204b3c197ebc7926f87b7abb8",
+      "specRef": "axiom.specs.json#rust_decimal::ops::cmp::exceeds_96_bits",
+      "conditions": []
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/ops/array.rs",
+      "symbol": "rust_decimal::ops::array::mul_part",
+      "signatureHash": "bb89acdf9a030a8ab3c05eaf5561b62fdcd64bc5ef7f85095aa8f4531040a23a",
+      "specRef": "axiom.specs.json#rust_decimal::ops::array::mul_part",
+      "conditions": [
+        "0 <= left",
+        "left <= 4294967295",
+        "0 <= right",
+        "right <= 4294967295",
+        "0 <= high",
+        "high <= 4294967295"
+      ]
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/ops/array.rs",
+      "symbol": "rust_decimal::ops::array::sub_part",
+      "signatureHash": "42e2318bbd2f2767c1ad435f55a80ab2afe5fb34df2863fb3e6c0350b7e1c56b",
+      "specRef": "axiom.specs.json#rust_decimal::ops::array::sub_part",
+      "conditions": [
+        "0 <= left",
+        "left <= 4294967295",
+        "0 <= right",
+        "right <= 4294967295",
+        "0 <= overflow",
+        "overflow <= 4294967295"
+      ]
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/decimal.rs",
+      "symbol": "rust_decimal::decimal::flags",
+      "signatureHash": "360db82d2b58ce58f511465b239dc05c8c961618ce16337c07c2ab8bfd54cf51",
+      "specRef": "axiom.specs.json#rust_decimal::decimal::flags",
+      "conditions": [
+        "0 <= scale",
+        "scale <= 28",
+        "0 <= neg",
+        "neg <= 1"
+      ]
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/decimal.rs",
+      "symbol": "rust_decimal::decimal::Decimal::scale",
+      "signatureHash": "0348f8f6cd9e7ee1d391741d2218a40fed543420b07763d8a9bca6d127711012",
+      "specRef": "axiom.specs.json#rust_decimal::decimal::Decimal::scale",
+      "conditions": []
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/decimal.rs",
+      "symbol": "rust_decimal::decimal::Decimal::is_zero",
+      "signatureHash": "5cb4e127e68e371b42eaf82007c696d3b817cf818763337ecabebbc9d6ad479d",
+      "specRef": "axiom.specs.json#rust_decimal::decimal::Decimal::is_zero",
+      "conditions": []
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/decimal.rs",
+      "symbol": "rust_decimal::decimal::Decimal::from_parts",
+      "signatureHash": "8d32ec4e9c422c7b5ffa5e577720d8cbce5e19dcad0d26ac79374eeccc913934",
+      "specRef": "axiom.specs.json#rust_decimal::decimal::Decimal::from_parts",
+      "conditions": [
+        "0 <= lo",
+        "lo <= 4294967295",
+        "0 <= mid",
+        "mid <= 4294967295",
+        "0 <= hi",
+        "hi <= 4294967295",
+        "0 <= negative",
+        "negative <= 1",
+        "0 <= scale",
+        "scale <= 28"
+      ]
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/decimal.rs",
+      "symbol": "rust_decimal::decimal::Decimal::is_integer",
+      "signatureHash": "912795c83078685ce431b62ca258e89f93d3bf3d9efde3131dc4b94e0c8da5d7",
+      "specRef": "axiom.specs.json#rust_decimal::decimal::Decimal::is_integer",
+      "conditions": []
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/ops/cmp.rs",
+      "symbol": "rust_decimal::ops::cmp::rescale",
+      "signatureHash": "02073b3810f42f71dc612cf040d4a13649c8fea52a16a7ebb77ab0c29b324043",
+      "specRef": "axiom.specs.json#rust_decimal::ops::cmp::rescale",
+      "conditions": [
+        "0 <= diff",
+        "diff <= 4294967295"
+      ]
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/ops/array.rs",
+      "symbol": "rust_decimal::ops::array::shl1_internal",
+      "signatureHash": "c7ffced584817ac05ba9a388b609d696d0e48575d70f540ec3fc45953f9e6d11",
+      "specRef": "axiom.specs.json#rust_decimal::ops::array::shl1_internal",
+      "conditions": [
+        "0 <= carry",
+        "carry <= 4294967295"
+      ]
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/ops/array.rs",
+      "symbol": "rust_decimal::ops::array::is_all_zero",
+      "signatureHash": "7413c861751c1653cc03d0a3b779d9a12e8c7f97b9bff7518aea5548b543ec2a",
+      "specRef": "axiom.specs.json#rust_decimal::ops::array::is_all_zero",
+      "conditions": []
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/ops/wide.rs",
+      "symbol": "rust_decimal::ops::wide::upper_word_6",
+      "signatureHash": "1aa1280d4f8917fe0a5368af12fec5ccb74869e2d2cde505f557c872f17fc3fb",
+      "specRef": "axiom.specs.json#rust_decimal::ops::wide::upper_word_6",
+      "conditions": []
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/ops/wide.rs",
+      "symbol": "rust_decimal::ops::wide::cmp_data",
+      "signatureHash": "ae1fcddd29a52bec729cc81edf81b3384038b0da54a7360b9507db8d8d490aee",
+      "specRef": "axiom.specs.json#rust_decimal::ops::wide::cmp_data",
+      "conditions": []
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/decimal.rs",
+      "symbol": "rust_decimal::decimal::Decimal::serialize",
+      "signatureHash": "1f81cd29175af5436159add9e8b4649e4e805567ed820e381126ffd94079d206",
+      "specRef": "axiom.specs.json#rust_decimal::decimal::Decimal::serialize",
+      "conditions": []
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/str.rs",
+      "symbol": "rust_decimal::str::write_digit_pair",
+      "signatureHash": "82a2524209376805579a698659d6bff5d1053a0e7018c519e21aedc550ed5a0c",
+      "specRef": "axiom.specs.json#rust_decimal::str::write_digit_pair",
+      "conditions": [
+        "0 <= end",
+        "end <= 18446744073709551615",
+        "0 <= value",
+        "value <= 4294967295"
+      ]
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/constants.rs",
+      "symbol": "rust_decimal::constants::MAX_SCALE",
+      "signatureHash": "e1b3d862d999d1632fb691fd4bb232f861d2b076e79743379f674523c7bd414d",
+      "specRef": "axiom.specs.json#rust_decimal::constants::MAX_SCALE",
+      "conditions": []
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/constants.rs",
+      "symbol": "rust_decimal::constants::SIGN_MASK",
+      "signatureHash": "45be4b5010ddd7e9e94d0dbd346b66fd05e0a01d78bddd90c31fa2ad0fc90af1",
+      "specRef": "axiom.specs.json#rust_decimal::constants::SIGN_MASK",
+      "conditions": []
+    },
+    {
+      "commit": "e50f9eada3f43994a829b44b6ab81aa2db5c2f57",
+      "module": "src/constants.rs",
+      "symbol": "rust_decimal::constants::WILL_OVERFLOW_U64",
+      "signatureHash": "f23427ca6a9a5b7921ef54a6ed0d0605e7a81b5b47a743b82b4a2a2a5c9d8ebf",
+      "specRef": "axiom.specs.json#rust_decimal::constants::WILL_OVERFLOW_U64",
+      "conditions": []
+    }
+  ],
+  "vksRust": 20,
+  "last_updated": "runtime-auto",
+  "updated_by": "ax scope lock"
+}

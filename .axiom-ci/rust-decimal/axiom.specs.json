@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "specs": {
+    "rust_decimal::str::overflow_64": {
+      "post": "result == (val >= 1844674407370954906)",
+      "conditions": [
+        "0 <= val",
+        "val <= 18446744073709551615"
+      ]
+    },
+    "rust_decimal::str::overflow_128": {
+      "post": "result == (val >= 79228162514264337593543950336)",
+      "conditions": []
+    },
+    "rust_decimal::ops::cmp::exceeds_96_bits": {
+      "post": "result == (scale_diff > 28 || mantissa >= 18446744073709551616 || (scale_diff >= 20 && mantissa >= 4294967296))",
+      "conditions": []
+    },
+    "rust_decimal::ops::array::mul_part": {
+      "post": "result == result",
+      "conditions": [
+        "0 <= left",
+        "left <= 4294967295",
+        "0 <= right",
+        "right <= 4294967295",
+        "0 <= high",
+        "high <= 4294967295"
+      ]
+    },
+    "rust_decimal::ops::array::sub_part": {
+      "post": "result == result",
+      "conditions": [
+        "0 <= left",
+        "left <= 4294967295",
+        "0 <= right",
+        "right <= 4294967295",
+        "0 <= overflow",
+        "overflow <= 4294967295"
+      ]
+    },
+    "rust_decimal::decimal::flags": {
+      "post": "result >= scale",
+      "conditions": [
+        "0 <= scale",
+        "scale <= 28",
+        "0 <= neg",
+        "neg <= 1"
+      ]
+    },
+    "rust_decimal::decimal::Decimal::scale": {
+      "post": "result <= 28",
+      "conditions": []
+    },
+    "rust_decimal::decimal::Decimal::is_zero": {
+      "post": "result == result",
+      "conditions": []
+    },
+    "rust_decimal::decimal::Decimal::from_parts": {
+      "post": "result == result",
+      "conditions": [
+        "0 <= lo",
+        "lo <= 4294967295",
+        "0 <= mid",
+        "mid <= 4294967295",
+        "0 <= hi",
+        "hi <= 4294967295",
+        "0 <= negative",
+        "negative <= 1",
+        "0 <= scale",
+        "scale <= 28"
+      ]
+    },
+    "rust_decimal::decimal::Decimal::is_integer": {
+      "post": "result == result",
+      "conditions": []
+    },
+    "rust_decimal::ops::cmp::rescale": {
+      "post": "result == result",
+      "conditions": [
+        "0 <= diff",
+        "diff <= 4294967295"
+      ]
+    },
+    "rust_decimal::ops::array::shl1_internal": {
+      "post": "result == result",
+      "conditions": [
+        "0 <= carry",
+        "carry <= 4294967295"
+      ]
+    },
+    "rust_decimal::ops::array::is_all_zero": {
+      "post": "result == result",
+      "conditions": []
+    },
+    "rust_decimal::ops::wide::upper_word_6": {
+      "post": "result == result",
+      "conditions": []
+    },
+    "rust_decimal::ops::wide::cmp_data": {
+      "post": "result == result",
+      "conditions": []
+    },
+    "rust_decimal::decimal::Decimal::serialize": {
+      "post": "result == result",
+      "conditions": []
+    },
+    "rust_decimal::str::write_digit_pair": {
+      "post": "true",
+      "conditions": [
+        "0 <= end",
+        "end <= 18446744073709551615",
+        "0 <= value",
+        "value <= 4294967295"
+      ]
+    },
+    "rust_decimal::constants::MAX_SCALE": {
+      "post": "result == 28",
+      "conditions": []
+    },
+    "rust_decimal::constants::SIGN_MASK": {
+      "post": "result == 2147483648",
+      "conditions": []
+    },
+    "rust_decimal::constants::WILL_OVERFLOW_U64": {
+      "post": "result == 1844674407370954906",
+      "conditions": []
+    }
+  }
+}
