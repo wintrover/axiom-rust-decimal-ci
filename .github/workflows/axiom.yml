@@ -59,10 +59,12 @@ jobs:
             expect: "generic parameter 'const_generics' outside the closed v1 grammar"
           - slug: upper_word_6
             target: rust_decimal::ops::wide::upper_word_6
-            expect: "not found in fun_decls"
+            exit: 3
+            expect: "resolved to no extraction targets (NotFound or Ambiguous)"
           - slug: cmp_data
             target: rust_decimal::ops::wide::cmp_data
-            expect: "not found in fun_decls"
+            exit: 3
+            expect: "resolved to no extraction targets (NotFound or Ambiguous)"
           - slug: decimal_serialize
             target: rust_decimal::decimal::Decimal::serialize
             expect: "type shape 'Array' outside the closed v1 set"
@@ -132,6 +134,7 @@ jobs:
           CI_RESULT_PATH: ${{ steps.axiom.outputs.ci-result-path }}
           TARGET: ${{ matrix.target }}
           EXPECT: ${{ matrix.expect }}
+          EXPECTED_EXIT: ${{ matrix.exit || 1 }}
         run: |
           set -euo pipefail
           echo "exit-code=${EXIT_CODE:-<unset>} verdict=${VERDICT:-<unset>} report-path=${REPORT_PATH:-<unset>} ci-result-path=${CI_RESULT_PATH:-<unset>}"
@@ -144,10 +147,12 @@ jobs:
           jq '{result, statePersisted, subject, scopeLock, runtimeLane, release: {tag: .axiomRelease.tag, sourceCommit: .axiomRelease.sourceCommit, axSha256: .axiomRelease.axSha256}}' "$diag/diagnostic.json"
           echo "----- ax_prove.log -----"
           cat "$diag/ax_prove.log"
-          echo "----- unit outcome -----"
-          jq -r --arg target "$TARGET" '.display.units[] | select(.targetSymbol == $target) | "status=\(.status)\nreason=\(.reason)"' "$REPORT_PATH"
-          echo "----- ci-result summary -----"
-          jq '{runOutcome, subjectStatus, subject: {repository: .subject.repository, commit: .subject.commit, bindingMode: .subject.bindingMode}}' "$CI_RESULT_PATH"
+          if [ "$EXPECTED_EXIT" = "1" ]; then
+            echo "----- unit outcome -----"
+            jq -r --arg target "$TARGET" '.display.units[] | select(.targetSymbol == $target) | "status=\(.status)\nreason=\(.reason)"' "$REPORT_PATH"
+            echo "----- ci-result summary -----"
+            jq '{runOutcome, subjectStatus, subject: {repository: .subject.repository, commit: .subject.commit, bindingMode: .subject.bindingMode}}' "$CI_RESULT_PATH"
+          fi
           echo "----- subject Cargo.lock after run (zero-footprint observation) -----"
           if [ -e subject/Cargo.lock ]; then
             echo "MUTATED: subject/Cargo.lock exists after ax prove"
@@ -157,7 +162,17 @@ jobs:
             echo "CLEAN: subject/Cargo.lock absent after ax prove"
           fi
           git -C subject status --porcelain --ignored | head -20 || true
-          test "$EXIT_CODE" = "1"
+          test "$EXIT_CODE" = "$EXPECTED_EXIT"
+          if [ "$EXPECTED_EXIT" = "3" ]; then
+            test "$VERDICT" = "INVALID_INPUT"
+            test -z "$CI_RESULT_PATH"
+            case "$(cat "$diag/ax_prove.log")" in
+              *"$EXPECT"*) ;;
+              *) echo "unexpected ax_prove.log"; exit 1 ;;
+            esac
+            test -f subject/Cargo.lock
+            exit 0
+          fi
           test "$VERDICT" = "INCONCLUSIVE"
           test -n "$CI_RESULT_PATH"
           test -f "$REPORT_PATH"

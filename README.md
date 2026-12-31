@@ -17,6 +17,9 @@ Measured facts asserted by every job:
 - `ax prove` exit code `1`; canonical `runOutcome.verdict = INCONCLUSIVE`,
   `gateVerdict = FAIL`; the selected unit is `unknown` with its expected named
   reason; no certificate is minted.
+- The two `rust_decimal::ops::wide::*` targets are gated behind the non-default
+  `maths` Cargo feature, so the default extraction does not contain them:
+  `ax prove` exits `3 INVALID_INPUT` with the documented NotFound refusal.
 - The subject checkout had no `Cargo.lock` before the run, but
   `subject/Cargo.lock` exists after `ax prove` (zero-footprint violation).
 - The scope-lock `signatureHash` for `rust_decimal::decimal::flags` is the hash
