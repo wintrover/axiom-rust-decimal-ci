@@ -3,8 +3,13 @@ import json, sys
 
 lock_path = sys.argv[1]
 out_path = sys.argv[2]
+only_target = sys.argv[3] if len(sys.argv) > 3 else None
 lock = json.load(open(lock_path, encoding="utf-8"))
 targets = lock["rust_targets"]
+if only_target is not None:
+    targets = [t for t in targets if t["symbol"] == only_target]
+    if len(targets) != 1:
+        raise SystemExit(f"target not declared exactly once: {only_target}")
 props = []
 for i, t in enumerate(targets, 1):
     props.append({

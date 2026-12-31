@@ -10,9 +10,74 @@ permissions:
 
 jobs:
   rust-decimal:
-    name: paupino/rust-decimal@e50f9ea (Rust lane, 20 declared targets)
+    name: rust-decimal ${{ matrix.slug }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include:
+          - slug: overflow_64
+            target: rust_decimal::str::overflow_64
+            expect: "BinaryOp form 'Ge'"
+          - slug: overflow_128
+            target: rust_decimal::str::overflow_128
+            expect: "integer type 'U128' outside the closed v1 set"
+          - slug: exceeds_96_bits
+            target: rust_decimal::ops::cmp::exceeds_96_bits
+            expect: "integer type 'U128' outside the closed v1 set"
+          - slug: mul_part
+            target: rust_decimal::ops::array::mul_part
+            expect: "statement kind 'Call' outside the closed v1 grammar"
+          - slug: sub_part
+            target: rust_decimal::ops::array::sub_part
+            expect: "statement kind 'Call' outside the closed v1 grammar"
+          - slug: flags
+            target: rust_decimal::decimal::flags
+            expect: "named f64 constant operand outside the closed v1.24 grammar"
+          - slug: decimal_scale
+            target: rust_decimal::decimal::Decimal::scale
+            expect: "place kind 'Projection' outside the closed v1 grammar"
+          - slug: decimal_is_zero
+            target: rust_decimal::decimal::Decimal::is_zero
+            expect: "place kind 'Projection' outside the closed v1 grammar"
+          - slug: decimal_from_parts
+            target: rust_decimal::decimal::Decimal::from_parts
+            expect: "named f64 constant operand outside the closed v1.24 grammar"
+          - slug: decimal_is_integer
+            target: rust_decimal::decimal::Decimal::is_integer
+            expect: "rvalue kind 'Ref' outside the boolean Switch collapse"
+          - slug: cmp_rescale
+            target: rust_decimal::ops::cmp::rescale
+            expect: "UnaryOp operator 'Cast' outside the boolean Switch collapse"
+          - slug: shl1_internal
+            target: rust_decimal::ops::array::shl1_internal
+            expect: "unresolved interned type id"
+          - slug: is_all_zero
+            target: rust_decimal::ops::array::is_all_zero
+            expect: "generic parameter 'const_generics' outside the closed v1 grammar"
+          - slug: upper_word_6
+            target: rust_decimal::ops::wide::upper_word_6
+            expect: "not found in fun_decls"
+          - slug: cmp_data
+            target: rust_decimal::ops::wide::cmp_data
+            expect: "not found in fun_decls"
+          - slug: decimal_serialize
+            target: rust_decimal::decimal::Decimal::serialize
+            expect: "type shape 'Array' outside the closed v1 set"
+          - slug: write_digit_pair
+            target: rust_decimal::str::write_digit_pair
+            expect: "unresolved interned type id"
+          - slug: const_max_scale
+            target: rust_decimal::constants::MAX_SCALE
+            expect: "zero-parameter subjects are outside the rendered family v1"
+          - slug: const_sign_mask
+            target: rust_decimal::constants::SIGN_MASK
+            expect: "zero-parameter subjects are outside the rendered family v1"
+          - slug: const_will_overflow_u64
+            target: rust_decimal::constants::WILL_OVERFLOW_U64
+            expect: "Assert outside the checked-add pattern"
     steps:
       - name: Checkout consumer repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,7 +93,9 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
 
-      - name: Prepare subject support files and proposals document
+      - name: Prepare subject support files and single-target proposals
+        env:
+          TARGET: ${{ matrix.target }}
         run: |
           set -euo pipefail
           subject_commit="$(git -C subject rev-parse HEAD)"
@@ -41,9 +108,9 @@ jobs:
           cp .axiom-ci/rust-decimal/axiom.specs.json subject/axiom.specs.json
           python3 .axiom-ci/rust-decimal/gen_proposals.py \
             .axiom-ci/rust-decimal/verification_scope.lock \
-            .axiom-ci/rust-decimal/proposals.json
+            .axiom-ci/rust-decimal/proposals.json "$TARGET"
 
-      - name: Run pinned Axiom Action (v0.10.1, rust-lane) on rust-decimal
+      - name: Run pinned Axiom Action (v0.10.1, rust-lane) on ${{ matrix.target }}
         id: axiom
         continue-on-error: true
         uses: Archright/Axiom_for_Github_Actions@d7741e00a9a8580902c9cae12a2c2d01d6e6e1eeb2083ecf7534be32c3b94b3c
@@ -54,7 +121,7 @@ jobs:
           subject-repository: paupino/rust-decimal
           runtime-lane: rust-lane
           scope-lock-path: .axiom-ci/rust-decimal/verification_scope.lock
-          artifact-name: axiom-diagnostic-rust-decimal
+          artifact-name: axiom-diagnostic-rust-decimal-${{ matrix.slug }}
 
       - name: Report Axiom outputs and subject zero-footprint observation
         if: always()
@@ -63,6 +130,8 @@ jobs:
           VERDICT: ${{ steps.axiom.outputs.verdict }}
           REPORT_PATH: ${{ steps.axiom.outputs.report-path }}
           CI_RESULT_PATH: ${{ steps.axiom.outputs.ci-result-path }}
+          TARGET: ${{ matrix.target }}
+          EXPECT: ${{ matrix.expect }}
         run: |
           set -euo pipefail
           echo "exit-code=${EXIT_CODE:-<unset>} verdict=${VERDICT:-<unset>} report-path=${REPORT_PATH:-<unset>} ci-result-path=${CI_RESULT_PATH:-<unset>}"
@@ -75,10 +144,10 @@ jobs:
           jq '{result, statePersisted, subject, scopeLock, runtimeLane, release: {tag: .axiomRelease.tag, sourceCommit: .axiomRelease.sourceCommit, axSha256: .axiomRelease.axSha256}}' "$diag/diagnostic.json"
           echo "----- ax_prove.log -----"
           cat "$diag/ax_prove.log"
-          if [ -f "$CI_RESULT_PATH" ]; then
-            echo "----- ci-result.json summary -----"
-            jq '{schemaVersion, runOutcome, subjectStatus, subject, propositions: [.display.propositions[] | {id, target, capability: .capability.status, verification: .verification}]}' "$CI_RESULT_PATH" || true
-          fi
+          echo "----- unit outcome -----"
+          jq -r --arg target "$TARGET" '.display.units[] | select(.targetSymbol == $target) | "status=\(.status)\nreason=\(.reason)"' "$REPORT_PATH"
+          echo "----- ci-result summary -----"
+          jq '{runOutcome, subjectStatus, subject: {repository: .subject.repository, commit: .subject.commit, bindingMode: .subject.bindingMode}}' "$CI_RESULT_PATH"
           echo "----- subject Cargo.lock after run (zero-footprint observation) -----"
           if [ -e subject/Cargo.lock ]; then
             echo "MUTATED: subject/Cargo.lock exists after ax prove"
@@ -89,11 +158,16 @@ jobs:
           fi
           git -C subject status --porcelain --ignored | head -20 || true
           test "$EXIT_CODE" = "1"
-          test "$VERDICT" = "FAIL"
+          test "$VERDICT" = "INCONCLUSIVE"
           test -n "$CI_RESULT_PATH"
+          test -f "$REPORT_PATH"
           jq -e '.schemaVersion == "axiom.ci-result.v1"' "$CI_RESULT_PATH" >/dev/null
-          jq -e '.runOutcome.verdict == "FAIL" and .runOutcome.gateVerdict == "FAIL"' "$CI_RESULT_PATH" >/dev/null
+          jq -e '.runOutcome.verdict == "INCONCLUSIVE" and .runOutcome.gateVerdict == "FAIL"' "$CI_RESULT_PATH" >/dev/null
           jq -e '.subject.bindingMode == "execution-bound" and .subjectStatus.matchesCurrent == true' "$CI_RESULT_PATH" >/dev/null
-          grep -q 'coverage: total=1086 addressable=20' "$diag/ax_prove.log"
-          grep -q 'done: verified=0/20 failed=0 unknown=20 error=0' "$diag/ax_prove.log"
+          jq -e --arg target "$TARGET" '.display.units | length == 1 and .[0].targetSymbol == $target and .[0].status == "unknown"' "$REPORT_PATH" >/dev/null
+          reason="$(jq -r '.display.units[0].reason' "$REPORT_PATH")"
+          case "$reason" in
+            *"$EXPECT"*) ;;
+            *) echo "unexpected reason: $reason"; exit 1 ;;
+          esac
           test -f subject/Cargo.lock
